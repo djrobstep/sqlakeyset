@@ -339,10 +339,14 @@ def core_get_page(
 
     # NOTE: This feels quite brittle, but is the best way I could think of to detect
     # joinedload results that need .unique() called on them.
-    # This _unique_filter_state attribute is set to (None, ...) in
-    # sqlalchemy.orm.loading.instances.
+    # sqlalchemy.orm.loading.instances sets this _unique_filter_state attribute to
+    # (uniques, require_unique), where require_unique raises until .unique() is
+    # called. uniques is None before SQLAlchemy 2.1 and set() from 2.1 on, so check
+    # for the placeholder strategy rather than for uniques being None.
     ufs = getattr(selected, "_unique_filter_state", None)
-    is_joined_eager_load = isinstance(ufs, tuple) and len(ufs) > 0 and ufs[0] is None
+    is_joined_eager_load = (
+        isinstance(ufs, tuple) and len(ufs) > 1 and ufs[1] is not None
+    )
 
     if unique or is_joined_eager_load:
         selected = selected.unique()
