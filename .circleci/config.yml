@@ -74,7 +74,7 @@ jobs:
   publish:
     working_directory: ~/circleci
     docker:
-      - image: ghcr.io/astral-sh/uv:0.5.7-python3.12-alpine
+      - image: ghcr.io/astral-sh/uv:0.12.7-python3.14-alpine
     steps:
       - setup_remote_docker
       - checkout
