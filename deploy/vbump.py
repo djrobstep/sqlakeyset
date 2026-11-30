@@ -1,21 +1,22 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "tomlkit>=0.15.2",
+# ]
+# ///
 from pathlib import Path
 from time import time
 
-from toml import TomlPreserveInlineDictEncoder as tpide
-from toml import dumps, loads
+import tomlkit
 
-PYPROJECT = "pyproject.toml"
-
-p = Path(PYPROJECT)
-pyproject = loads(p.read_text())
+p = Path("pyproject.toml")
+pyproject = tomlkit.parse(p.read_text())
 
 v = pyproject["project"]["version"]
-
 parts = v.split(".")[:2]
-unix = str(int(time()))
+parts.append(str(int(time())))
 
-parts.append(unix)
+pyproject["project"]["version"] = ".".join(parts)
 
-v_with_timestamp = ".".join(parts)
-pyproject["project"]["version"] = v_with_timestamp
-p.write_text(dumps(pyproject, tpide()))
+p.write_text(tomlkit.dumps(pyproject))
