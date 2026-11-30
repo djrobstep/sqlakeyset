@@ -71,4 +71,4 @@ typeCheckingMode = "standard"
 line-length = 88
 
 [tool.ruff.lint]
-extend-select = ["I"]
+select = ["E4", "E7", "E9", "F", "I"]
